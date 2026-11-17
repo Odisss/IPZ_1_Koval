@@ -1,0 +1,129 @@
+<Window x:Class="DormClient.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Поселення в гуртожиток" Height="640" Width="1000"
+        WindowStartupLocation="CenterScreen"
+        Style="{StaticResource WindowStyle}">
+    <DockPanel>
+        <!-- Шапка: дані поточного користувача (binding до DataService.CurrentUser) -->
+        <Border DockPanel.Dock="Top" Background="{StaticResource PrimaryBrush}" Padding="18,10">
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Content="Вийти" Style="{StaticResource DangerButton}" Click="Logout_Click"/>
+                <StackPanel>
+                    <TextBlock Text="Система поселення в гуртожиток" Foreground="White" FontSize="18" FontWeight="SemiBold"/>
+                    <TextBlock Foreground="#DCE7F5">
+                        <Run Text="{Binding CurrentUser.FullName, Mode=OneWay}"/>
+                        <Run Text=" · "/>
+                        <Run Text="{Binding CurrentUser.RoleName, Mode=OneWay}"/>
+                    </TextBlock>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- Рядок стану -->
+        <StatusBar DockPanel.Dock="Bottom">
+            <StatusBarItem>
+                <TextBlock x:Name="StatusText" Text="Готово"/>
+            </StatusBarItem>
+        </StatusBar>
+
+        <TabControl x:Name="Tabs" Margin="12">
+            <!-- Вкладка 1: пошук вільних кімнат -->
+            <TabItem x:Name="RoomsTab" Header="Пошук кімнат">
+                <Grid Margin="10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="280"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Orientation="Horizontal" Grid.ColumnSpan="2" Margin="0,0,0,10">
+                        <TextBlock Text="Гуртожиток:" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <ComboBox x:Name="DormFilter" Width="140" SelectionChanged="Filter_Changed">
+                            <ComboBoxItem Content="Усі" IsSelected="True"/>
+                            <ComboBoxItem Content="№5"/>
+                            <ComboBoxItem Content="№8"/>
+                            <ComboBoxItem Content="№11"/>
+                        </ComboBox>
+                        <CheckBox x:Name="OnlyFree" Content="Тільки з вільними місцями" IsChecked="True"
+                                  VerticalAlignment="Center" Margin="16,0" Checked="Filter_Changed" Unchecked="Filter_Changed"/>
+                        <CheckBox x:Name="MyGender" Content="Для моєї статі" IsChecked="True"
+                                  VerticalAlignment="Center" Checked="Filter_Changed" Unchecked="Filter_Changed"/>
+                    </StackPanel>
+
+                    <DataGrid x:Name="RoomsGrid" Grid.Row="1">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Гуртожиток" Binding="{Binding DormNumber}" Width="100"/>
+                            <DataGridTextColumn Header="Кімната" Binding="{Binding Number}" Width="90"/>
+                            <DataGridTextColumn Header="Поверх" Binding="{Binding Floor}" Width="80"/>
+                            <DataGridTextColumn Header="Стать" Binding="{Binding Gender}" Width="70"/>
+                            <DataGridTextColumn Header="Зайнято" Binding="{Binding Occupancy}" Width="90"/>
+                            <DataGridTextColumn Header="Вільно" Binding="{Binding FreeBeds}" Width="80"/>
+                            <DataGridTextColumn Header="Ціна, грн/міс" Binding="{Binding PricePerMonth}" Width="*"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+
+                    <!-- Деталі обраної кімнати: binding до SelectedItem таблиці -->
+                    <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource Card}" Margin="12,0,0,0"
+                            DataContext="{Binding SelectedItem, ElementName=RoomsGrid}">
+                        <StackPanel>
+                            <TextBlock Text="Обрана кімната" FontWeight="SemiBold" FontSize="16" Margin="0,0,0,8"/>
+                            <TextBlock Text="{Binding Title, FallbackValue='Оберіть кімнату в таблиці'}" TextWrapping="Wrap"/>
+                            <TextBlock Style="{StaticResource LabelText}" Text="Поверх"/>
+                            <TextBlock Text="{Binding Floor}"/>
+                            <TextBlock Style="{StaticResource LabelText}" Text="Вільних місць"/>
+                            <TextBlock Text="{Binding FreeBeds}" FontSize="20" FontWeight="Bold"
+                                       Foreground="{StaticResource AccentBrush}"/>
+                            <TextBlock Style="{StaticResource LabelText}" Text="Вартість, грн/міс"/>
+                            <TextBlock Text="{Binding PricePerMonth}"/>
+                            <Button x:Name="ApplyButton" Content="Подати заявку" Style="{StaticResource SuccessButton}"
+                                    Margin="0,20,0,0" Click="Apply_Click"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </TabItem>
+
+            <!-- Вкладка 2: заявки студента -->
+            <TabItem x:Name="MyRequestsTab" Header="Мої заявки">
+                <DockPanel Margin="10">
+                    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,0">
+                        <Button Content="Оплатити проживання" Style="{StaticResource PrimaryButton}" Click="Pay_Click"/>
+                    </StackPanel>
+                    <DataGrid x:Name="MyRequestsGrid">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="№ заявки" Binding="{Binding Id}" Width="90"/>
+                            <DataGridTextColumn Header="Кімната" Binding="{Binding Room.Title}" Width="*"/>
+                            <DataGridTextColumn Header="Дата" Binding="{Binding CreatedAt, StringFormat=dd.MM.yyyy HH:mm}" Width="140"/>
+                            <DataGridTextColumn Header="Статус" Binding="{Binding StatusName}" Width="120"/>
+                            <DataGridTextColumn Header="Причина відмови" Binding="{Binding RejectReason}" Width="200"/>
+                            <DataGridTextColumn Header="Квитанція" Binding="{Binding ReceiptNumber}" Width="120"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </TabItem>
+
+            <!-- Вкладка 3: розгляд заявок (комендант) -->
+            <TabItem x:Name="WardenTab" Header="Заявки студентів">
+                <DockPanel Margin="10">
+                    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,0">
+                        <Button Content="Відхилити" Style="{StaticResource DangerButton}" Click="Reject_Click"/>
+                        <Button Content="Погодити" Style="{StaticResource SuccessButton}" Click="Approve_Click"/>
+                    </StackPanel>
+                    <DataGrid x:Name="AllRequestsGrid">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="№" Binding="{Binding Id}" Width="70"/>
+                            <DataGridTextColumn Header="Студент" Binding="{Binding Student.FullName}" Width="*"/>
+                            <DataGridTextColumn Header="Група" Binding="{Binding Student.Group}" Width="90"/>
+                            <DataGridTextColumn Header="Кімната" Binding="{Binding Room.Title}" Width="*"/>
+                            <DataGridTextColumn Header="Пільги" Binding="{Binding Benefits}" Width="150"/>
+                            <DataGridTextColumn Header="Статус" Binding="{Binding StatusName}" Width="110"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </TabItem>
+        </TabControl>
+    </DockPanel>
+</Window>
