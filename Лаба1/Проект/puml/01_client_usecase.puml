@@ -1,0 +1,46 @@
+@startuml 01_client_usecase
+title Діаграма варіантів використання клієнтської частини
+left to right direction
+skinparam actorStyle awesome
+skinparam packageStyle rectangle
+
+actor "Студент" as Student
+actor "Комендант" as Warden
+actor "Сервер" as Server <<система>>
+
+rectangle "Клієнтська частина системи поселення в гуртожиток" {
+  usecase "Авторизація в системі" as UC_Login
+  usecase "Реєстрація профілю" as UC_Reg
+  usecase "Перегляд гуртожитків\nі вільних кімнат" as UC_Rooms
+  usecase "Подача заявки\nна поселення" as UC_Apply
+  usecase "Перегляд статусу заявки" as UC_Status
+  usecase "Оплата / прикріплення\nквитанції" as UC_Pay
+  usecase "Розгляд заявок студентів" as UC_Review
+  usecase "Формування ордера\nна поселення" as UC_Order
+  usecase "Виселення студента" as UC_Evict
+}
+
+Student --> UC_Login
+Student --> UC_Rooms
+Student --> UC_Apply
+Student --> UC_Status
+Student --> UC_Pay
+
+Warden --> UC_Login
+Warden --> UC_Review
+Warden --> UC_Order
+Warden --> UC_Evict
+
+UC_Reg .> UC_Login : <<extend>>
+UC_Apply .> UC_Rooms : <<include>>
+UC_Pay .> UC_Status : <<include>>
+
+UC_Login --> Server
+UC_Rooms --> Server
+UC_Apply --> Server
+UC_Status --> Server
+UC_Pay --> Server
+UC_Review --> Server
+UC_Order --> Server
+UC_Evict --> Server
+@enduml

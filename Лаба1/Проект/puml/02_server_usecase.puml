@@ -1,0 +1,42 @@
+@startuml 02_server_usecase
+title Діаграма варіантів використання серверної частини
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Клієнтське ПЗ" as Client
+actor "БД гуртожитку" as DB <<система>>
+
+rectangle "Серверна частина (TCP-сервер)" {
+  usecase "Автентифікація\nта реєстрація" as S_Auth
+  usecase "Отримання списку\nвільних місць" as S_Rooms
+  usecase "Фіксація заявки\nна поселення" as S_Apply
+  usecase "Обробка рішення\nкоменданта" as S_Decision
+  usecase "Підтвердження оплати\nта формування ордера" as S_Order
+
+  usecase "Перевірка токена\nсесії та прав" as S_Session
+  usecase "Оновлення статусу\nліжко-місця" as S_Bed
+  usecase "Ведення журналу\nподій" as S_Log
+}
+
+Client -- S_Auth
+Client -- S_Rooms
+Client -- S_Apply
+Client -- S_Decision
+Client -- S_Order
+
+S_Rooms ..> S_Session : <<include>>
+S_Apply ..> S_Session : <<include>>
+S_Decision ..> S_Session : <<include>>
+S_Order ..> S_Session : <<include>>
+
+S_Apply ..> S_Bed : <<include>>
+S_Decision ..> S_Bed : <<include>>
+S_Order ..> S_Bed : <<include>>
+
+S_Auth ..> S_Log : <<include>>
+S_Order ..> S_Log : <<include>>
+
+S_Session -- DB
+S_Bed -- DB
+S_Log -- DB
+@enduml
