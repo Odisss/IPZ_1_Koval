@@ -1,0 +1,33 @@
+<Window x:Class="DormClient.Views.ApplyWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Заявка на поселення" Height="440" Width="440"
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
+        Style="{StaticResource WindowStyle}">
+    <Border Style="{StaticResource Card}" Margin="20">
+        <StackPanel>
+            <TextBlock Text="Подача заявки" Style="{StaticResource HeaderText}"/>
+            <TextBlock Style="{StaticResource LabelText}" Text="Кімната"/>
+            <TextBlock Text="{Binding Title}" FontWeight="SemiBold"/>
+            <TextBlock Style="{StaticResource LabelText}" Text="Вартість, грн/міс"/>
+            <TextBlock Text="{Binding PricePerMonth}"/>
+
+            <TextBlock Style="{StaticResource LabelText}" Text="Пільгова категорія"/>
+            <ComboBox x:Name="BenefitBox" SelectedIndex="0">
+                <ComboBoxItem Content="Немає"/>
+                <ComboBoxItem Content="Дитина-сирота"/>
+                <ComboBoxItem Content="Учасник бойових дій / дитина УБД"/>
+                <ComboBoxItem Content="Внутрішньо переміщена особа"/>
+                <ComboBoxItem Content="Особа з інвалідністю"/>
+            </ComboBox>
+
+            <CheckBox x:Name="AgreeBox" Content="Ознайомлений з правилами проживання" Margin="0,16,0,0"/>
+
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,22,0,0">
+                <Button Content="Скасувати" Style="{StaticResource DangerButton}" IsCancel="True"/>
+                <Button Content="Подати заявку" Style="{StaticResource SuccessButton}"
+                        IsEnabled="{Binding IsChecked, ElementName=AgreeBox}" Click="Ok_Click"/>
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</Window>

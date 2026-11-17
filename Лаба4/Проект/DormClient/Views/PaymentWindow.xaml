@@ -1,0 +1,33 @@
+<Window x:Class="DormClient.Views.PaymentWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Оплата проживання" Height="530" Width="440"
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
+        Style="{StaticResource WindowStyle}">
+    <Border Style="{StaticResource Card}" Margin="20">
+        <StackPanel>
+            <TextBlock Text="Оплата проживання" Style="{StaticResource HeaderText}"/>
+            <TextBlock Style="{StaticResource LabelText}" Text="Заявка"/>
+            <TextBlock>
+                <Run Text="№"/><Run Text="{Binding Id, Mode=OneWay}"/><Run Text=" · "/><Run Text="{Binding Room.Title, Mode=OneWay}"/>
+            </TextBlock>
+
+            <TextBlock Style="{StaticResource LabelText}" Text="Кількість місяців (1–12)"/>
+            <TextBox Text="{Binding Months, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}"/>
+
+            <TextBlock Style="{StaticResource LabelText}" Text="Сума до сплати, грн"/>
+            <TextBlock Text="{Binding TotalPrice, StringFormat={}{0:N2}}" FontSize="22" FontWeight="Bold"
+                       Foreground="{StaticResource PrimaryBrush}"/>
+            <TextBlock Text="Отримувач: НУ «Львівська політехніка», IBAN UA00 0000 0000 0000 0000 0000 000"
+                       TextWrapping="Wrap" FontSize="12" Foreground="{StaticResource MutedTextBrush}" Margin="0,4,0,0"/>
+
+            <TextBlock Style="{StaticResource LabelText}" Text="Номер квитанції"/>
+            <TextBox x:Name="ReceiptBox"/>
+
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0">
+                <Button Content="Скасувати" Style="{StaticResource DangerButton}" IsCancel="True"/>
+                <Button Content="Підтвердити оплату" Style="{StaticResource SuccessButton}" Click="Confirm_Click"/>
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</Window>
