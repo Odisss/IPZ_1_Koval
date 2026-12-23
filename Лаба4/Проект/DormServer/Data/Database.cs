@@ -109,7 +109,7 @@ CREATE TABLE IF NOT EXISTS Logs (
                 {
                     using (var tx = c.BeginTransaction())
                     {
-                        foreach (var dorm in new[] { 5, 8, 11 })
+                        foreach (var dorm in new[] { 5, 8, 11, 12 })
                             for (int floor = 1; floor <= 3; floor++)
                                 for (int r = 1; r <= 3; r++)
                                 {
@@ -118,7 +118,7 @@ CREATE TABLE IF NOT EXISTS Logs (
                                             "VALUES ($d, $n, $f, $c, $fb, $g, $p)", tx,
                                         P("$d", dorm), P("$n", floor + "0" + r), P("$f", floor), P("$c", cap),
                                         P("$fb", (floor + r + dorm) % (cap + 1)), P("$g", floor == 2 ? "Ж" : "Ч"),
-                                        P("$p", dorm == 11 ? 1250.0 : 980.0));
+                                        P("$p", dorm == 12 ? 1250.0 : 980.0));
                                 }
                         tx.Commit();
                     }
